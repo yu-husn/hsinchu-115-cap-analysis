@@ -14,7 +14,7 @@ button:disabled{opacity:.45;cursor:default}.matrix th small{display:block}.matri
 <div class="pair"><article><h2>三大分項能力比較</h2><div class="ability" id="abilities"></div><div class="muted" id="hint"></div></article>
 <article><h2>各等級人數比例 <span class="tag">全體考生</span></h2><div class="ability" id="levels"></div><div class="muted">全國比例採成績報表公布值，四捨五入後合計可能略有差異。</div></article></div>
 <section class="panel" id="compareItems"><div class="flex"><h2>逐題通過率比較　<small id="cn"></small></h2><button id="export" onclick="saveCompare()">下載比較 CSV ↓</button></div>
-<div class="controls"><label>群體<select id="cg"></select></label><label>分項能力<select id="ca"><option value="">全部能力</option></select></label><label>排序<select id="cs"><option>市減國領先幅度由小至大</option><option>市減國領先幅度由大至小</option><option>題號由小至大</option><option>新竹市通過率由低至高</option><option>全國通過率由低至高</option><option>先分項能力，再按市減國由小至大</option><option>新竹市迷思比例由高至低</option></select></label><label>題號<input id="cq" type="number" min="1" max="42" placeholder="1–42" style="max-width:112px"></label><button onclick="clearCmp()">重設</button></div>
+<div class="controls"><label>群體<select id="cg"></select></label><label>分項能力<select id="ca"><option value="">全部能力</option></select></label><label>排序<select id="cs"><option>題號由小至大</option><option>通過率由低至高</option><option>市減國領先幅度由小至大</option><option>先分項能力再按市減國由小至大</option></select></label><label>題號<input id="cq" type="number" min="1" max="42" placeholder="1–42" style="max-width:112px"></label><button onclick="clearCmp()">重設</button></div>
 <div class="muted">市減國＝新竹市通過率－全國通過率（百分點）。負值表示低於全國。點選「查看」可閱讀原題、比較各等級通過率與新竹市迷思學生的選答。</div>
 <div class="scroll"><table><thead><tr><th>題號</th><th style="text-align:left">分項能力及評量目標</th><th>正答</th><th>新竹市答對人數</th><th class="city">新竹市</th><th class="country">全國</th><th>市減國<br>（百分點）</th><th>新竹市<br>迷思比例</th><th>試題</th></tr></thead><tbody id="cr"></tbody></table></div></section>
 <article style="margin-top:18px"><div class="flex"><h2>通過率區間題數</h2><span id="interval" class="tag"></span></div><div class="ability" id="bins"></div><p class="muted">每個區間包含下限、不含上限。例如 30% 至未滿 40% 包含 30%，剛好 40% 計入下一組。分布以所選群體的 42 題計算。</p></article>
@@ -94,8 +94,8 @@ function compare(i){
 }
 el('levels').innerHTML=table(['等級','市人數','新竹市','全國','市減國'],groups.slice(1).map((s,i)=>{let c=N[i+1]/N[0],u=natGrade[i];return [s,fmt(N[i+1]),bar(c,'city'),bar(u,'country'),sign(c-u)]}))
 function renderCmp(){
- const n=el('cq').value,k=el('ca').value,s=el('cs').selectedIndex,key=x=>[x.d,-x.d,x.id,x.pass,x.us,x.d,-x.m][s]
- compRows=sets[cg].filter(x=>(!n||x.id===+n)&&(!k||x.type===k)).sort((x,y)=>(s===5?types.indexOf(x.type)-types.indexOf(y.type):0)||key(x)-key(y)||x.id-y.id)
+ const n=el('cq').value,k=el('ca').value,s=el('cs').selectedIndex,key=x=>[x.id,x.pass,x.d,x.d][s]
+ compRows=sets[cg].filter(x=>(!n||x.id===+n)&&(!k||x.type===k)).sort((x,y)=>(s===3?types.indexOf(x.type)-types.indexOf(y.type):0)||key(x)-key(y)||x.id-y.id)
  el('cn').textContent=groups[cg]+' · '+compRows.length+' 題'
  el('cr').innerHTML=compRows.map(x=>'<tr><td>'+x.id+'</td><td>'+x.type+'<small>'+x.goal+'</small></td><td>'+x.key+'</td><td>'+fmt(x.r[2]+x.r[4])+'</td><td class="city">'+pct(x.pass)+'</td><td class="country">'+pct(x.us)+'</td><td>'+sign(x.d)+'</td><td>'+pct(x.m)+'</td><td><button onclick="openCmp('+x.id+')">查看</button></td></tr>').join('')||'<tr><td colspan=9>沒有符合的試題。請調整篩選或點選重設。</td></tr>'
  el('export').disabled=!compRows.length
