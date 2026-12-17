@@ -22,7 +22,7 @@ button:disabled{opacity:.45;cursor:default}.matrix th small{display:block}.matri
 <div class="pair"><article><div class="flex"><h2>迷思比例最高的五題</h2><span class="tag">點選題號看原題</span></div><div id="chart"></div><div id="summary" class="note"></div></article>
 <article><div class="flex"><h2>三大分項能力比較</h2><span class="tag" id="gtag"></span></div><div class="ability" id="ability"></div><p class="muted">各分項以所屬試題的比例取平均。迷思比例高，代表預測能答對、實際卻答錯的情形較多。</p></article></div>
 <section id="sheet" class="panel"><div class="flex"><h2>逐題分析　<small id="count"></small></h2><button onclick="csv()">下載 CSV ↓</button></div>
-<div class="controls"><label>檢視群體<select id="group"></select></label><label>分項能力<select id="filter"><option value="">全部能力</option></select></label><label>排序<select id="sort"><option>迷思比例由高至低</option><option>題號由小至大</option><option>通過率由低至高</option><option>最高錯選占比由高至低</option><option>優勢比例由高至低</option></select></label><label class="end">題號<input type="number" min="1" max="42" id="num" placeholder="1–42" style="max-width:125px"></label></div>
+<div class="controls"><label>檢視群體<select id="group"></select></label><label>分項能力<select id="filter"><option value="">全部能力</option></select></label><label>排序<select id="sort"><option>迷思比例由高至低</option><option>優勢比例由高至低</option></select></label><label class="end">題號<input type="number" min="1" max="42" id="num" placeholder="1–42" style="max-width:125px"></label></div>
 <p class="muted">四類作答結果上列為人數，下列為占該群體的比例。「應對」指預測能答對，「應錯」指預測會答錯。「錯選占比」以該題迷思學生為分母。點選「查看」可先讀原題，再比對四個群體的作答情形。</p>
 <div class="scroll"><table><thead><tr><th>題號</th><th style="text-align:left">分項能力及評量目標</th><th>正答</th><th>通過率</th><th class="kmhead">合理對<br><span>應對而對</span></th><th class="kmhead">合理錯<br><span>應錯而錯</span></th><th class="kmhead">優勢<br><span>應錯卻對</span></th><th class="kmhead">迷思<br><span>應對卻錯</span></th><th>最常誤選</th><th>錯選占比</th><th>試題</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 <details id="notes"><summary>KIDMAP 怎麼看？計算方式與資料來源</summary><p>依學生能力與試題難度預測作答結果，分為四種情形。</p><table><tr><th>預測結果</th><th>實際答對</th><th>實際答錯</th></tr><tr><td>答對</td><td>合理對</td><td>迷思</td></tr><tr><td>答錯</td><td>優勢</td><td>合理錯</td></tr></table><p>通過率＝（合理對人數＋優勢人數）÷ 該群體人數。迷思比例與優勢比例以該群體人數為分母。平均值以各題未四捨五入的比例計算。不同題目可能包含相同的學生。</p><p>最常誤選只比較 A 至 D，並列時全部列出。錯選占比含未作答、複選在分母內，橘色代表單一錯誤選項占該題迷思學生至少一半。沒有迷思學生時以「—」表示無法計算。迷思人數少時，請一併看實際人數。選項分布可用來設計提問，仍須聽取學生的理由才能判斷錯因。</p><p>資料來自《115年新竹市國文科kidmap分析_國民中學版.xlsx》的全體、精熟、基礎及待加強工作表。試題、分項能力與評量目標取自115年國中教育會考國文科試題及試題分析資料，已依題號與正答核對。網頁僅呈現彙整資料。</p></details></div><footer><a id="back" href="#home">回到最上方 ↑</a>新竹市　115 年國中教育會考國文科　｜　KIDMAP 學習迷思分析</footer></main>
@@ -49,7 +49,7 @@ function kmCells(x,n){
 }
 function render(){
  let n=el('num').value,k=el('filter').value,s=el('sort').selectedIndex
- const by=x=>[-x.m,x.id,x.pass,-(x.rate??-1),-x.plus][s]
+ const by=x=>s===0?-x.m:-x.plus
  visible=data[g].filter(x=>(!n||x.id===+n)&&(!k||x.type===k)).sort((a,b)=>by(a)-by(b)||a.id-b.id)
  el('count').textContent=groups[g]+' · '+visible.length+' 題'
  el('rows').innerHTML=visible.map(x=>'<tr><td>'+x.id+'</td><td>'+x.type+'<small>'+x.goal+'</small></td><td>'+x.key+'</td><td>'+pct(x.pass)+'</td>'+kmCells(x,N[g])+'<td>'+x.wrong+'</td><td><span class="'+(x.rate>=.5?'hot':'')+'">'+pct(x.rate)+'</span></td><td><button aria-label="查看第'+x.id+'題" onclick="show('+x.id+',false)">查看</button></td></tr>').join('')||'<tr><td colspan=11>沒有符合的題目。<button onclick="resetFilters()">清除篩選</button></td></tr>'
