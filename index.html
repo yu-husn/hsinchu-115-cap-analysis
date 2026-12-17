@@ -14,9 +14,9 @@ button:disabled{opacity:.45;cursor:default}.matrix th small{display:block}.matri
 <div class="pair"><article><h2>三大分項能力比較</h2><div class="ability" id="abilities"></div><div class="muted" id="hint"></div></article>
 <article><h2>各等級人數比例 <span class="tag">全體考生</span></h2><div class="ability" id="levels"></div><div class="muted">全國比例採成績報表公布值，四捨五入後合計可能略有差異。</div></article></div>
 <section class="panel" id="compareItems"><div class="flex"><h2>逐題通過率比較　<small id="cn"></small></h2><button id="export" onclick="saveCompare()">下載比較 CSV ↓</button></div>
-<div class="controls"><label>群體<select id="cg"></select></label><label>分項能力<select id="ca"><option value="">全部能力</option></select></label><label>排序<select id="cs"><option>題號由小至大</option><option>通過率由低至高</option><option>市減國領先幅度由小至大</option><option>先分項能力再按市減國由小至大</option></select></label><label>題號<input id="cq" type="number" min="1" max="42" placeholder="1–42" style="max-width:112px"></label><button onclick="clearCmp()">重設</button></div>
+<div class="controls"><label>群體<select id="cg"></select></label><label>分項能力<select id="ca"><option value="">全部能力</option></select></label><label>排序<select id="cs"><option>題號由小至大</option><option>通過率由低至高</option><option>市減國領先幅度由小至大</option><option>先分項能力再按市減國由小至大</option><option>最強誘答選項比例由高至低</option></select></label><label>題號<input id="cq" type="number" min="1" max="42" placeholder="1–42" style="max-width:112px"></label><button onclick="clearCmp()">重設</button></div>
 <div class="muted">市減國＝新竹市通過率－全國通過率（百分點）。負值表示低於全國。點選「查看」可閱讀原題、比較各等級通過率與新竹市迷思學生的選答。</div>
-<div class="scroll"><table><thead><tr><th>題號</th><th style="text-align:left">分項能力及評量目標</th><th>正答</th><th>新竹市答對人數</th><th class="city">新竹市</th><th class="country">全國</th><th>市減國<br>（百分點）</th><th>新竹市<br>迷思比例</th><th>試題</th></tr></thead><tbody id="cr"></tbody></table></div></section>
+<p class="muted">最強誘答選項比例＝選擇該錯誤選項的迷思學生人數 ÷ 該題迷思學生總人數。新竹市原表僅提供迷思學生的選項分布，無法換算全體考生誤選率。並列時列出所有選項，請一併參考人數。</p><div class="scroll"><table><thead><tr><th>題號</th><th style="text-align:left">分項能力及評量目標</th><th>正答</th><th>新竹市答對人數</th><th class="city">新竹市</th><th class="country">全國</th><th>市減國<br>（百分點）</th><th>新竹市<br>迷思比例</th><th>最強誘答選項<br>占該題迷思學生比例</th><th>試題</th></tr></thead><tbody id="cr"></tbody></table></div></section>
 <article style="margin-top:18px"><div class="flex"><h2>通過率區間題數</h2><span id="interval" class="tag"></span></div><div class="ability" id="bins"></div><p class="muted">每個區間包含下限、不含上限。例如 30% 至未滿 40% 包含 30%，剛好 40% 計入下一組。分布以所選群體的 42 題計算。</p></article>
 <details><summary>資料來源與計算說明</summary><p>新竹市使用「115年新竹市國文科kidmap分析_國民中學版.xlsx」四張工作表。逐題以合理對人數加優勢人數，除以該群體人數。各題的精熟、基礎、待加強人數合計均為 4,892 人。</p><p>全國通過率、正答、評量目標取自「115年國中教育會考_全國國文科試題分析.xlsx」四張工作表的第 2 至 43 列（E 欄為通過率），各題直接採用原表通過率。第 4、6、7、10、12 題全國作答人數為 178,683 人，其餘為 178,687 人。全國成績包含新竹市。全國等級比例採 115 年國文科成績報表公布值。</p><p>分項能力按同年度「064544_各科試題通過率分析_國民中學版.xlsx」的國文科分項能力欄逐題對應，僅取共用分類，不使用該校成績。各題平均採算術平均，市減國按四捨五入前的數值計算並排序，差距相同再依題號排列。各等級僅與全國相同等級比較。</p><p>新竹市的選項分布僅涵蓋預測能答對、實際答錯的學生，無法據此推算全市所有考生的各選項比例。</p></details></div><div id="kid" hidden><article><nav><div id="tabs"></div><div class="controls" style="margin:0"><a href="#sheet">逐題分析 ↓</a><a href="#notes" onclick="el('notes').open=true">判讀說明</a><button onclick="print()">列印</button></div></nav><div class="metrics" id="metrics"></div></article>
 <div class="pair"><article><div class="flex"><h2>迷思比例最高的五題</h2><span class="tag">點選題號看原題</span></div><div id="chart"></div><div id="summary" class="note"></div></article>
@@ -94,10 +94,10 @@ function compare(i){
 }
 el('levels').innerHTML=table(['等級','市人數','新竹市','全國','市減國'],groups.slice(1).map((s,i)=>{let c=N[i+1]/N[0],u=natGrade[i];return [s,fmt(N[i+1]),bar(c,'city'),bar(u,'country'),sign(c-u)]}))
 function renderCmp(){
- const n=el('cq').value,k=el('ca').value,s=el('cs').selectedIndex,key=x=>[x.id,x.pass,x.d,x.d][s]
+ const n=el('cq').value,k=el('ca').value,s=el('cs').selectedIndex,key=x=>[x.id,x.pass,x.d,x.d,-(x.top?x.rate:-1)][s]
  compRows=sets[cg].filter(x=>(!n||x.id===+n)&&(!k||x.type===k)).sort((x,y)=>(s===3?types.indexOf(x.type)-types.indexOf(y.type):0)||key(x)-key(y)||x.id-y.id)
  el('cn').textContent=groups[cg]+' · '+compRows.length+' 題'
- el('cr').innerHTML=compRows.map(x=>'<tr><td>'+x.id+'</td><td>'+x.type+'<small>'+x.goal+'</small></td><td>'+x.key+'</td><td>'+fmt(x.r[2]+x.r[4])+'</td><td class="city">'+pct(x.pass)+'</td><td class="country">'+pct(x.us)+'</td><td>'+sign(x.d)+'</td><td>'+pct(x.m)+'</td><td><button onclick="openCmp('+x.id+')">查看</button></td></tr>').join('')||'<tr><td colspan=9>沒有符合的試題。請調整篩選或點選重設。</td></tr>'
+ el('cr').innerHTML=compRows.map(x=>'<tr><td>'+x.id+'</td><td>'+x.type+'<small>'+x.goal+'</small></td><td>'+x.key+'</td><td>'+fmt(x.r[2]+x.r[4])+'</td><td class="city">'+pct(x.pass)+'</td><td class="country">'+pct(x.us)+'</td><td>'+sign(x.d)+'</td><td>'+pct(x.m)+'</td><td>'+(x.top?'<b>'+x.wrong+'　'+pct(x.rate)+'</b><small>'+(x.wrong.length>1?'各 ':'')+fmt(x.top)+'／'+fmt(x.r[5])+' 人</small>':'—')+'</td><td><button onclick="openCmp('+x.id+')">查看</button></td></tr>').join('')||'<tr><td colspan=10>沒有符合的試題。請調整篩選或點選重設。</td></tr>'
  el('export').disabled=!compRows.length
 }
 function openCmp(id){seq=compRows.slice();show(id)}
@@ -108,7 +108,7 @@ function clearCmp(){el('ca').selectedIndex=el('cs').selectedIndex=0;el('cq').val
 el('cg').onchange=e=>compare(e.target.selectedIndex)
 for(let k of ['ca','cs','cq'])el(k).oninput=renderCmp
 function saveCompare(){
- let rows=[['群體','題號','分項能力','評量目標','正答','新竹市應試人數','新竹市答對人數','新竹市通過率','全國通過率','市減國（百分點）','新竹市迷思比例'],...compRows.map(x=>[groups[cg],x.id,x.type,x.goal,x.key,N[cg],x.r[2]+x.r[4],pct(x.pass),pct(x.us),(x.d*100).toFixed(2),pct(x.m)])]
+ let rows=[['群體','題號','分項能力','評量目標','正答','新竹市應試人數','新竹市答對人數','新竹市通過率','全國通過率','市減國（百分點）','新竹市迷思比例','最強誘答選項','各選項最高誤選人數（迷思學生）','迷思學生人數','最強誘答選項比例（分母為該題迷思學生）'],...compRows.map(x=>[groups[cg],x.id,x.type,x.goal,x.key,N[cg],x.r[2]+x.r[4],pct(x.pass),pct(x.us),(x.d*100).toFixed(2),pct(x.m),x.wrong,x.top,x.r[5],x.top?pct(x.rate):'—'])]
  let b=document.createElement('a');b.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(s=>'"'+String(s).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));b.download='115國文新竹市與全國逐題比較_'+groups[cg]+'.csv';b.click();setTimeout(()=>URL.revokeObjectURL(b.href),3000)
 }
 compare(0);mode(true)
